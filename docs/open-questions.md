@@ -19,10 +19,16 @@ requirements instead of assumptions.
   *Macross Plus*; no unlicensed copied assets or designs.
 - Progression: upgrades are run-local for the initial release.
 - Structure: a finite sequence of generated or recombined discrete levels with
-  a variable path to a required final boss; occasional mid-run boss levels are
-  possible, but there is no infinite mode in the initial release.
+  4–6 regular levels in a predictable Easy → Medium → Hard ramp followed by a
+  required final boss; the initial generated route has no mid-run bosses or
+  infinite mode.
 - Pacing: an average skilled player should complete the route in about 15
   minutes, within the broader 5–15 minute target.
+- Level composition: tier-based counts of hostile ships, asteroids, and
+  non-firing moving debris are generated from a local run seed.
+- Survivability: player health carries between levels. A level after the first
+  may contain at most one repair kit; collecting it restores a tunable amount
+  of health up to the player's maximum.
 
 ## Technical foundation
 
@@ -46,12 +52,15 @@ requirements instead of assumptions.
 ## Run design
 
 4. **How many regular levels should a generated route contain, and how much
-   should routes vary?**
-   - Recommended default: 4–6 regular levels plus a final boss, with bounded
-     variations in level type, hazards, and encounter order.
+    should routes vary?**
+    - Resolved: each run selects 4, 5, or 6 regular levels, followed by one
+      final boss. The tier schedules are Easy/Medium/Hard/Hard for four levels,
+      Easy/Medium/Medium/Hard/Hard for five, and
+      Easy/Easy/Medium/Medium/Hard/Hard for six. The three route lengths begin
+      with equal probability; composition and placement vary from the run seed.
 5. **How often should optional mid-run boss levels occur?**
-   - Recommended default: at most one mid-run boss before the final boss,
-     subject to play-testing the 15-minute pacing.
+    - Resolved for the initial generated route: no mid-run bosses; each run has
+      only its required final boss.
 6. **Should the arena wrap at screen edges or have solid boundaries?**
    - Recommended default: solid readable boundaries; no wrap until play-testing
      demonstrates a need for it.
@@ -60,8 +69,8 @@ requirements instead of assumptions.
    - Recommended default: choose one of a few upgrades between waves, with no
      inventory management.
 8. **How should the final boss affect the completion-time target?**
-   - Recommended default: reserve roughly 2–3 minutes of the average 15-minute
-     run for the final encounter, with a fast restart after defeat.
+    - Recommended default: reserve roughly 2–3 minutes of the average 15-minute
+      run for the final encounter, with a fast restart after defeat.
 
 ## Product constraints
 

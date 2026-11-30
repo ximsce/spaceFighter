@@ -7,6 +7,7 @@ const ENEMY_SHOT_LAYER: int = 16
 const ASTEROID_LAYER: int = 4
 const ENEMY_LAYER: int = 8
 const PLAYER_LAYER: int = 1
+const DEBRIS_LAYER: int = 32
 
 var direction: Vector2 = Vector2.UP
 var is_hostile: bool = false
@@ -28,7 +29,7 @@ func _ready() -> void:
 		collision_mask = PLAYER_LAYER
 	else:
 		collision_layer = PLAYER_SHOT_LAYER
-		collision_mask = ASTEROID_LAYER | ENEMY_LAYER
+		collision_mask = ASTEROID_LAYER | ENEMY_LAYER | DEBRIS_LAYER
 	area_entered.connect(_on_area_entered)
 	rotation = direction.angle() + PI / 2.0
 

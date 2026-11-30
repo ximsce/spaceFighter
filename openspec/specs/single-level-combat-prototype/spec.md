@@ -7,11 +7,11 @@ Provide a small, runnable combat encounter that demonstrates the agreed Space Fi
 ## Requirements
 
 ### Requirement: Play one bounded combat encounter
-The prototype SHALL launch into one fixed, bounded arena encounter that can be completed, lost, and replayed without navigating a multi-level route.
+The game SHALL launch into a finite generated run rather than only one fixed arena encounter. Each level SHALL remain a bounded arena with a clearly presented objective and controls understandable without a separate tutorial.
 
 #### Scenario: Start the prototype
-- **WHEN** the user launches the desktop game
-- **THEN** the prototype presents the player ship in the single combat arena with the encounter objective and controls understandable without a separate tutorial
+- **WHEN** the user launches the desktop game or starts a new run after an outcome
+- **THEN** the game presents the player ship in the first Easy level of a newly generated run, with its objective and controls understandable without a separate tutorial
 
 #### Scenario: Stay within the arena
 - **WHEN** the player steers toward an arena boundary
@@ -60,19 +60,19 @@ The encounter SHALL include destructible asteroid hazards and at least one hosti
 - **THEN** its attack is visibly readable in time for the player to react, and a hit can damage the player ship
 
 ### Requirement: Communicate survivability and encounter outcomes
-The prototype SHALL communicate player survivability during combat and provide distinct completion and defeat states with a fast restart path.
+The game SHALL communicate player survivability during a run and provide distinct run victory and defeat states with a fast path to start a new run.
 
 #### Scenario: Complete the encounter
-- **WHEN** the player destroys all hostile ships in the fixed encounter
-- **THEN** the game presents a clear completion state and an option to restart the encounter
+- **WHEN** the player defeats the final boss
+- **THEN** the game presents a clear run-victory state and an option to start a new run
 
 #### Scenario: Lose the encounter
-- **WHEN** incoming damage depletes the player ship's survivability
-- **THEN** the game stops active combat, presents a clear defeat state, and offers a restart
+- **WHEN** incoming damage depletes the player ship's survivability during any level
+- **THEN** the game stops active combat, presents a clear defeat state, and offers a new run
 
 #### Scenario: Restart after an outcome
 - **WHEN** the player chooses restart from a completion or defeat state
-- **THEN** the same encounter resets to its initial player, hazard, enemy, and survivability state
+- **THEN** the game resets the player, route, hazards, enemies, and survivability and begins at the first level of a newly generated run
 
 ### Requirement: Establish readable original prototype artwork
 The prototype SHALL use original, locally available artwork for the player ship, hostile ship, hazards, projectiles, and arena presentation, with visual distinctions sufficient to read movement, aiming, attacks, damage, and outcomes during play.
