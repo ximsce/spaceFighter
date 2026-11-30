@@ -29,9 +29,20 @@ stronger through a small number of meaningful upgrades.
 - **Progression:** upgrades last for the current run only. Permanent progression
   may be considered in a future release.
 - **Level structure:** gameplay uses a finite sequence of discrete levels rather
-  than one seamless arena. Levels are generated or recombined into a variable
-  path that culminates in a final boss. Boss levels may also appear during the
-  route. There is no infinite mode in the initial release.
+  than one seamless arena. Each generated run has 4–6 regular levels in a
+  predictable Easy → Medium → Hard ramp, followed by one final boss. The first
+  generated route does not include mid-run boss levels or an infinite mode.
+- **Run generation:** a local seed determines route length, tier composition,
+  entity placement, asteroid drift, debris paths, and repair-kit placement.
+  Tier profiles select bounded counts of hostile ships, asteroids, and moving
+  debris.
+- **Hazards and recovery:** non-firing debris can move on paths such as a
+  circular satellite orbit, collides with and damages the player, and can be
+  destroyed. Player health carries between levels; zero or one repair kit may
+  appear per level after the first and restores a tunable amount of health.
+- **Level progression:** defeating all hostile ships advances a regular level;
+  asteroids and debris are optional hazards. Defeating the final boss completes
+  the run.
 
 ## Baseline assumptions
 
@@ -93,10 +104,13 @@ Threats should be introduced gradually rather than all appearing at once.
 | Late | Enemy ships that can shoot back | Add pressure and force active positioning |
 | Finale | Final boss encounter | Give the short run a clear climax and completion state |
 
-The exact number of levels, route variation, and cadence of any mid-run bosses
-remain open decisions. The final encounter is a required boss. Difficulty
-should increase through understandable changes such as spawn density, movement
-patterns, durability, and enemy fire—not arbitrary damage spikes.
+The route length and tier schedule are established for the first generated
+baseline: four levels use Easy/Medium/Hard/Hard, five use
+Easy/Medium/Medium/Hard/Hard, and six use Easy/Easy/Medium/Medium/Hard/Hard.
+Run length is selected with equal initial probability. The final encounter is a
+required single-phase boss. Difficulty should increase through understandable
+changes such as spawn density, movement patterns, durability, and enemy
+fire—not arbitrary damage spikes.
 
 ## Combat and damage
 

@@ -2,6 +2,7 @@ extends Area2D
 class_name PlayerShip
 
 signal health_changed(current: int, maximum: int)
+signal healed(amount: int)
 signal destroyed
 signal fire_requested(origin: Vector2, direction: Vector2)
 
@@ -85,6 +86,20 @@ func take_damage(amount: int) -> void:
 		destroyed.emit()
 		_spawn_effect(global_position, Color(1.0, 0.34, 0.55), 1.8)
 		queue_free()
+
+
+func heal(amount: int) -> int:
+	if is_destroyed or amount <= 0:
+		return 0
+	var previous_health := health
+	health = mini(MAX_HEALTH, health + amount)
+	var healed_amount := health - previous_health
+	if healed_amount <= 0:
+		return 0
+	health_changed.emit(health, MAX_HEALTH)
+	healed.emit(healed_amount)
+	_spawn_effect(global_position, Color(0.35, 1.0, 0.72), 0.8)
+	return healed_amount
 
 
 func get_physics_body() -> ArcadePhysicsBody:

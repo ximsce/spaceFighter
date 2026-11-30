@@ -17,6 +17,8 @@ func _run() -> void:
 	current_scene = game
 	await process_frame
 	await physics_frame
+	game.start_new_run(1234, 4)
+	await process_frame
 	if DisplayServer.get_name() != "headless":
 		var performance_start := Time.get_ticks_msec()
 		const PERFORMANCE_SAMPLE_FRAMES: int = 120
@@ -26,11 +28,12 @@ func _run() -> void:
 		var measured_fps := int(float(PERFORMANCE_SAMPLE_FRAMES) * 1000.0 / float(sample_duration))
 		print("Desktop smoke-test average FPS at 1080p output: %d" % measured_fps)
 		_check(measured_fps >= 30, "1080p-output desktop encounter maintains at least 30 FPS")
-	_check(game.phase == "active", "game starts in the active encounter")
+	_check(game.phase == "active", "game starts in an active generated run")
+	_check(game.run_plan.regular_level_count == 4, "test run uses a four-level route")
 
 	var arena: CombatArena = game.arena
 	var player: PlayerShip = arena.player
-	var hostile: HostileShip = arena.hostile
+	var hostile := _first_hostile(arena)
 	var hostile_fired := [false]
 	hostile.fire_requested.connect(func(_origin: Vector2, _direction: Vector2) -> void: hostile_fired[0] = true)
 	var start_position := player.global_position
@@ -67,7 +70,7 @@ func _run() -> void:
 		var capture_error := captured_frame.save_png(capture_path)
 		_check(capture_error == OK, "active combat frame can be captured for visual review")
 
-	var asteroid: Area2D = arena.get_node("AsteroidLeft")
+	var asteroid := _first_asteroid(arena)
 	var asteroid_destroyed := [false]
 	asteroid.destroyed.connect(func() -> void: asteroid_destroyed[0] = true)
 	(asteroid as AsteroidHazard).physics_body.velocity = Vector2.ZERO
@@ -86,28 +89,29 @@ func _run() -> void:
 	_check(hostile_fired[0], "hostile ship launches a visible hostile projectile")
 	_check(player.health < player.MAX_HEALTH, "hostile fire can damage player survivability")
 
+	var health_before_transition: int = player.health
 	hostile.take_damage(99)
-	await process_frame
-	_check(game.phase == "complete", "destroying the hostile ship completes the encounter")
-	_check(game.hud.outcome_overlay.visible, "completion state is presented")
-	game.call("_restart_encounter")
-	await process_frame
-	_check(game.phase == "active" and game.arena.hostile.health == HostileShip.MAX_HEALTH, "restart restores the encounter")
+	for frame in range(3):
+		await process_frame
+	_check(game.current_level_index == 1 and game.phase == "active", "destroying all hostiles advances to the next level")
+	_check(game.arena.player.health == health_before_transition, "player health carries into the next level")
 
 	player = game.arena.player
 	for hit in range(player.MAX_HEALTH):
 		player.damage_cooldown = 0.0
 		player.take_damage(1)
-	_check(game.phase == "defeated", "depleted player survivability ends the encounter")
+	_check(game.phase == "defeated", "depleted player survivability ends the run")
 	_check(game.hud.outcome_overlay.visible, "defeat state is presented")
-	game.call("_restart_encounter")
+	game.call("_restart_run")
 	await process_frame
-	_check(game.phase == "active" and game.arena.player.health == PlayerShip.MAX_HEALTH, "restart also restores player survivability after defeat")
+	_check(game.phase == "active" and game.current_level_index == 0, "restart begins a new run at its first level")
+	_check(game.arena.player.health == PlayerShip.MAX_HEALTH, "restart restores player survivability")
 	_test_asteroid_drift()
-	var right_asteroid := game.arena.get_node("AsteroidRight") as AsteroidHazard
+	var right_asteroid := _first_asteroid(game.arena)
+	var test_hostile := _first_hostile(game.arena)
 	_test_physical_collision(game.arena.player, right_asteroid)
-	_test_physical_pair(game.arena.player, game.arena.hostile)
-	_test_physical_pair(game.arena.hostile, right_asteroid)
+	_test_physical_pair(game.arena.player, test_hostile)
+	_test_physical_pair(test_hostile, right_asteroid)
 
 	if failures == 0:
 		print("Prototype smoke test passed: movement, aim, fire, bounds, asteroid drift and collisions, enemy fire, damage, outcomes, and restart.")
@@ -122,6 +126,20 @@ func _count_projectiles(arena: CombatArena) -> int:
 		if child is CombatProjectile:
 			count += 1
 	return count
+
+
+func _first_hostile(arena: CombatArena) -> HostileShip:
+	for child in arena.get_children():
+		if child is HostileShip:
+			return child as HostileShip
+	return null
+
+
+func _first_asteroid(arena: CombatArena) -> AsteroidHazard:
+	for child in arena.get_children():
+		if child is AsteroidHazard:
+			return child as AsteroidHazard
+	return null
 
 
 func _has_physical_projectile() -> bool:
